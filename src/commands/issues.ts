@@ -104,15 +104,11 @@ class IssuesCommand extends Command {
             }
 
             if (ctx.data.issues.length) {
-                Logger.log('\nISSUES');
-                Logger.log(`${'key'.padEnd(10, ' ')} | Blocks | Blocked By | ${'summary'}`);
+                Logger.log('\nISSUES\n');
+                Logger.log(`${'Key'.padEnd(10, ' ')} | Blocks | Blocked By | ${'Summary'}`);
                 Logger.log('-'.padEnd(10, '-') + ' | ' + '-'.padEnd(6, '-') + ' | ' + '-'.padEnd(10, '-') + ' | ' + '-'.padEnd(10, '-'));
     
                 for (const issue of ctx.data.issues) {
-                    // if (issue.key === 'DEV-3260') {
-                    //     console.log(issue.issueLinks);
-                    // }
-
                     const blocks = issue.issueLinks.filter((link: any) => {
                         if (link.type.inward === 'blocks' && link.inwardIssue) {
                             return link.inwardIssue;
@@ -229,9 +225,10 @@ class IssuesCommand extends Command {
 
             const queryParams = new URLSearchParams({
                 'jql': query,
+                'fields': '*all',
             });
 
-            const res = await fetch(`${ctx.config!.jiraBaseUrl}/rest/api/3/search?${queryParams.toString()}`, {
+            const res = await fetch(`${ctx.config!.jiraBaseUrl}/rest/api/3/search/jql?${queryParams.toString()}`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Basic ${Buffer.from(`${ctx.config!.jiraEmail}:${ctx.config!.jiraApiToken}`).toString('base64')}`,
@@ -251,6 +248,7 @@ class IssuesCommand extends Command {
                 link: issue.self,   
                 key: issue.key,
                 keyOverride: '',
+                parent: issue.fields.parent?.key,
                 summary: issue.fields.summary,
                 expectToFindInGitLog: true,
                 issueLinks: issue.fields.issuelinks,
